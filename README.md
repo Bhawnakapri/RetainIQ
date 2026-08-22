@@ -18,7 +18,7 @@ real statistical rigor — not just "it seemed better").
 > confidence intervals, and live power analysis) letting a user explore how
 > effect size and sample size interact; deployed as a live Streamlit app.
 
-**Live demo:** _add your Streamlit Community Cloud URL here once deployed_
+**Live demo:** [retainiq240303.streamlit.app](https://retainiq240303.streamlit.app/)
 
 ## Results
 
