@@ -38,6 +38,20 @@ TREATMENT_EFFECT = 0.15  # hypothesized 15% reduction in resolution time
 LOG_SIGMA = 0.5  # controls the right-skew / spread of resolution times
 
 
+def simulate_resolution_times(n_per_group, control_median=CONTROL_MEDIAN_MINUTES,
+                                treatment_effect=TREATMENT_EFFECT, log_sigma=LOG_SIGMA, seed=42):
+    """Core simulation logic, factored out so both the CLI script and the
+    interactive Streamlit app use the exact same generation code — no risk
+    of the two drifting apart. Returns (control_times, treatment_times) as
+    numpy arrays."""
+    rng = np.random.default_rng(seed)
+    control_mu = np.log(control_median)
+    treatment_mu = np.log(control_median * (1 - treatment_effect))
+    control_times = rng.lognormal(mean=control_mu, sigma=log_sigma, size=n_per_group)
+    treatment_times = rng.lognormal(mean=treatment_mu, sigma=log_sigma, size=n_per_group)
+    return control_times, treatment_times
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--n_per_group", type=int, default=300)
@@ -45,13 +59,7 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
-    rng = np.random.default_rng(args.seed)
-
-    control_mu = np.log(CONTROL_MEDIAN_MINUTES)
-    treatment_mu = np.log(CONTROL_MEDIAN_MINUTES * (1 - TREATMENT_EFFECT))
-
-    control_times = rng.lognormal(mean=control_mu, sigma=LOG_SIGMA, size=args.n_per_group)
-    treatment_times = rng.lognormal(mean=treatment_mu, sigma=LOG_SIGMA, size=args.n_per_group)
+    control_times, treatment_times = simulate_resolution_times(args.n_per_group, seed=args.seed)
 
     df = pd.concat([
         pd.DataFrame({"group": "control", "resolution_minutes": control_times}),
